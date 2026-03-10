@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masjid Al-Ikhlas | Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            DEFAULT: '#0F8C51',
+                            hover: '#0a7342'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gray-50 font-sans text-gray-900 antialiased">
+    <div class="min-h-screen bg-gray-50 flex hidden" id="app-container">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-gray-900 text-white p-6 hidden md:block">
+            <div class="flex items-center gap-3 mb-8">
+                <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center font-bold">M</div>
+                <span class="font-bold text-lg">Admin DB</span>
+            </div>
+            <nav class="space-y-2">
+                <a href="#" onclick="showSection('overview')" id="nav-overview" class="flex items-center gap-3 px-3 py-2 bg-white/10 rounded-lg font-medium">Overview</a>
+                <a href="#" onclick="showSection('events')" id="nav-events"
+                    class="flex items-center gap-3 px-3 py-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg">Events</a>
+                <a href="#" onclick="showSection('users')" id="nav-users"
+                    class="flex items-center gap-3 px-3 py-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg">Users</a>
+                <button onclick="logout()"
+                    class="w-full text-left flex items-center gap-3 px-3 py-2 text-red-400 hover:bg-red-500/10 rounded-lg mt-8">Log
+                    Out</button>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-8">
+            <header class="mb-8">
+                <div class="inline-block px-3 py-1 bg-red-100 text-red-800 rounded-full text-xs font-bold mb-3">
+                    ADMINISTRATOR</div>
+                <h1 class="text-2xl font-bold text-gray-900">System Overview</h1>
+                <p class="text-gray-500">Analytics and management for Masjid Al-Ikhlas.</p>
+            </header>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+                    <h3 class="text-gray-500 text-sm font-medium mb-1">Total Users</h3>
+                    <div id="total-users" class="text-2xl font-bold text-gray-900">...</div>
+                </div>
+                <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+                    <h3 class="text-gray-500 text-sm font-medium mb-1">Prayer Points Collected</h3>
+                    <div id="total-points" class="text-2xl font-bold text-gray-900">...</div>
+                </div>
+                <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+                    <h3 class="text-gray-500 text-sm font-medium mb-1">Active Events</h3>
+                    <div id="total-events" class="text-2xl font-bold text-gray-900">...</div>
+                </div>
+                <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+                    <h3 class="text-gray-500 text-sm font-medium mb-1">System Status</h3>
+                    <div class="text-2xl font-bold text-green-600">Online</div>
+                </div>
+            </div>
+
+            <!-- Section: Overview -->
+            <div id="section-overview">
+                <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+                        <h2 class="font-semibold text-gray-900">Recent Prayer Activity</h2>
+                        <button onclick="fetchActivity()" class="text-sm text-primary hover:underline">Refresh</button>
+                    </div>
+                    <table class="w-full text-left text-sm">
+                        <thead class="text-gray-500 bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 font-medium">User Name</th>
+                                <th class="px-6 py-3 font-medium">Prayer</th>
+                                <th class="px-6 py-3 font-medium">Points</th>
+                                <th class="px-6 py-3 font-medium">Date</th>
+                                <th class="px-6 py-3 font-medium text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activity-table" class="divide-y divide-gray-100">
+                            <tr>
+                                <td colspan="5" class="px-6 py-4 text-center text-gray-500">Loading live data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Section: Events -->
+            <div id="section-events" class="hidden">
+                <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+                        <h2 class="font-semibold text-gray-900">Community Events</h2>
+                        <button onclick="openEventModal()" class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-primary-hover transition-colors">+ Add Event</button>
+                    </div>
+                    <table class="w-full text-left text-sm">
+                        <thead class="text-gray-500 bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 font-medium">Event</th>
+                                <th class="px-6 py-3 font-medium">Date</th>
+                                <th class="px-6 py-3 font-medium">Location</th>
+                                <th class="px-6 py-3 font-medium text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="events-table" class="divide-y divide-gray-100">
+                            <tr>
+                                <td colspan="4" class="px-6 py-4 text-center text-gray-500">Loading events...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Section: Users -->
+            <div id="section-users" class="hidden">
+                <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+                        <h2 class="font-semibold text-gray-900">Registered Users</h2>
+                        <button onclick="fetchUsers()" class="text-sm text-primary hover:underline">Refresh List</button>
+                    </div>
+                    <table class="w-full text-left text-sm">
+                        <thead class="text-gray-500 bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 font-medium">User</th>
+                                <th class="px-6 py-3 font-medium">Email</th>
+                                <th class="px-6 py-3 font-medium">Role</th>
+                                <th class="px-6 py-3 font-medium">Points</th>
+                                <th class="px-6 py-3 font-medium">Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table" class="divide-y divide-gray-100">
+                            <tr>
+                                <td colspan="5" class="px-6 py-4 text-center text-gray-500">Loading users...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Activity Modal -->
+    <div id="activity-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-8 shadow-2xl transition-all scale-95 opacity-0 modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold font-serif text-onyx" id="activity-modal-title">Edit Prayer Activity</h3>
+                <button onclick="toggleModal('activity-modal', false)" class="text-gray-400 hover:text-onyx"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="handleSubmitActivity(event)" class="space-y-4">
+                <input type="hidden" id="activity-id">
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-widest text-gray-400 mb-1">Prayer Name</label>
+                    <select id="activity-prayer" required class="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-primary outline-none">
+                        <option value="Fajr">Fajr</option>
+                        <option value="Dhuhr">Dhuhr</option>
+                        <option value="Asr">Asr</option>
+                        <option value="Maghrib">Maghrib</option>
+                        <option value="Isha">Isha</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-black uppercase tracking-widest text-gray-400 mb-1">Date</label>
+                        <input type="date" id="activity-date" required class="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-primary outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black uppercase tracking-widest text-gray-400 mb-1">Points Awarded</label>
+                        <input type="number" id="activity-points" required class="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-primary outline-none" min="0">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-primary text-white py-4 rounded-xl font-black shadow-lg hover:shadow-xl transition-all">Save Changes</button>
+            </form>
+        </div>
+    </div>
+    <!-- Event Modal -->
+    <div id="event-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-8 shadow-2xl transition-all scale-95 opacity-0 modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold font-serif text-onyx" id="event-modal-title">Add New Event</h3>
+                <button onclick="toggleModal('event-modal', false)" class="text-gray-400 hover:text-onyx"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="handleSubmitEvent(event)" class="space-y-4">
+                <input type="hidden" id="event-id">
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-widest text-gray-400 mb-1">Event Title</label>
+                    <input type="text" id="event-title" required class="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-primary outline-none" placeholder="e.g. Ramadan Preparation">
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-widest text-gray-400 mb-1">Description</label>
+                    <textarea id="event-desc" rows="3" class="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-primary outline-none" placeholder="Details about the event..."></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-black uppercase tracking-widest text-gray-400 mb-1">Date & Time</label>
+                        <input type="datetime-local" id="event-date" required class="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-primary outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black uppercase tracking-widest text-gray-400 mb-1">Location</label>
+                        <input type="text" id="event-loc" class="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-primary outline-none" placeholder="Main Hall">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-widest text-gray-400 mb-1">Background Image URL</label>
+                    <input type="url" id="event-image" class="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-primary outline-none" placeholder="https://unsplash.com/...">
+                    <p class="text-[10px] text-gray-400 mt-1">Provide a URL for the event cover image.</p>
+                </div>
+                <button type="submit" id="event-submit-btn" class="w-full bg-primary text-white py-4 rounded-xl font-black shadow-lg hover:shadow-xl transition-all">Publish Event</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Style for Animations -->
+
+    <style>
+        .modal-content.show { scale: 1; opacity: 1; }
+    </style>
+
+    <!-- Load Local Config -->
+    <script src="supabase-config.js"></script>
+
+    <script>
+        async function init() {
+            // 1. Check Session
+            const { data: { session }, error } = await supabaseClient.auth.getSession();
+            if (!session) {
+                window.location.href = "dashboard_preview_login.html";
+                return;
+            }
+
+            // 2. RLS Security Check: Ensure user is Admin
+            try {
+                const { data: userData, error: userError } = await supabaseClient
+                    .from('users')
+                    .select('role')
+                    .eq('id', session.user.id)
+                    .single();
+
+                if (userError || userData.role !== 'admin') {
+                    alert("Unauthorized access. You are not an administrator.");
+                    window.location.href = "dashboard_preview_user.html";
+                    return;
+                }
+            } catch (e) {
+                alert("Auth Error: " + e.message);
+                return;
+            }
+
+            // 3. Reveal UI & Load Admin Analytics
+            document.getElementById('app-container').classList.remove('hidden');
+            await loadAnalytics();
+            await fetchActivity();
+        }
+
+        async function loadAnalytics() {
+            // Fetch Users Count
+            const { count: userCount } = await supabaseClient.from('users').select('*', { count: 'exact', head: true });
+            document.getElementById('total-users').innerText = userCount || 0;
+
+            // Fetch Total Points Sum (Mock via aggregation since simple REST API doesn't do SUM easily, so we just count logs for demo)
+            const { count: logsCount } = await supabaseClient.from('prayer_logs').select('*', { count: 'exact', head: true });
+            document.getElementById('total-points').innerText = (logsCount * 5) || 0; // Assuming 5 pts per log
+
+            // Fetch Events Count
+            const { count: eventsCount } = await supabaseClient.from('events').select('*', { count: 'exact', head: true });
+            document.getElementById('total-events').innerText = eventsCount || 0;
+        }
+
+        function showSection(sectionId) {
+            // Hide all sections
+            ['overview', 'events', 'users'].forEach(s => {
+                const sec = document.getElementById(`section-${s}`);
+                const nav = document.getElementById(`nav-${s}`);
+                if (sec) sec.classList.add('hidden');
+                if (nav) {
+                    nav.classList.replace('bg-white/10', 'text-gray-400');
+                    nav.classList.remove('font-medium', 'text-white');
+                }
+            });
+            // Show target section
+            document.getElementById(`section-${sectionId}`).classList.remove('hidden');
+            const targetNav = document.getElementById(`nav-${sectionId}`);
+            if (targetNav) {
+                targetNav.classList.replace('text-gray-400', 'bg-white/10');
+                targetNav.classList.add('font-medium', 'text-white');
+            }
+
+            if (sectionId === 'events') fetchEvents();
+            if (sectionId === 'users') fetchUsers();
+        }
+
+        async function fetchUsers() {
+            const tableBody = document.getElementById('users-table');
+            const { data, error } = await supabaseClient.from('users').select('*').order('created_at', { ascending: false });
+            if (error) {
+                tableBody.innerHTML = `<tr><td colspan="5" class="px-6 py-4 text-center text-red-500">Error: ${error.message}</td></tr>`;
+                return;
+            }
+            tableBody.innerHTML = '';
+            data.forEach(user => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="px-6 py-4 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center font-bold text-xs overflow-hidden">
+                            ${user.avatar_url ? `<img src="${user.avatar_url}" class="w-full h-full object-cover">` : user.name.charAt(0)}
+                        </div>
+                        <span class="font-medium text-onyx">${user.name}</span>
+                    </td>
+                    <td class="px-6 py-4 text-gray-500">${user.email}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-2 py-1 rounded-full text-[10px] font-black uppercase ${user.role === 'admin' ? 'bg-red-100 text-red-800' : 'bg-gray-100 text-gray-600'}">
+                            ${user.role}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 font-bold text-primary">${user.points}</td>
+                    <td class="px-6 py-4 text-gray-400 text-xs">${new Date(user.created_at).toLocaleDateString()}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        function toggleModal(modalId, show) {
+            const modal = document.getElementById(modalId);
+            const content = modal.querySelector('.modal-content');
+            if (show) {
+                modal.classList.remove('hidden');
+                setTimeout(() => content.classList.add('show'), 10);
+            } else {
+                content.classList.remove('show');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            }
+        }
+
+        let eventsList = []; // Store for editing lookup
+
+        async function fetchEvents() {
+            const tableBody = document.getElementById('events-table');
+            const now = new Date().toISOString();
+            const { data, error } = await supabaseClient
+                .from('events')
+                .select('*')
+                .gte('date', now)
+                .order('date', { ascending: true });
+            
+            if (error) return;
+            eventsList = data;
+            tableBody.innerHTML = '';
+            data.forEach(event => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="px-6 py-4 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-lg bg-gray-100 flex-shrink-0 overflow-hidden border border-gray-100">
+                            ${event.image ? `<img src="${event.image}" class="w-full h-full object-cover">` : `<div class="w-full h-full flex items-center justify-center text-gray-300"><i class="far fa-image"></i></div>`}
+                        </div>
+                        <span class="font-medium text-onyx">${event.title}</span>
+                    </td>
+                    <td class="px-6 py-4 text-gray-500">${new Date(event.date).toLocaleDateString()}</td>
+                    <td class="px-6 py-4 text-gray-500 text-xs">${event.location || 'Masjid'}</td>
+                    <td class="px-6 py-4 text-right space-x-2">
+                        <button onclick="openEventModal('${event.id}')" class="text-primary hover:bg-primary/5 p-2 rounded-lg transition-colors"><i class="fas fa-edit"></i></button>
+                        <button onclick="deleteItem('events', '${event.id}')" class="text-red-500 hover:bg-red-50 p-2 rounded-lg transition-colors"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        function openEventModal(eventId = null) {
+            const title = document.getElementById('event-modal-title');
+            const btn = document.getElementById('event-submit-btn');
+            
+            // Clear form
+            document.getElementById('event-id').value = '';
+            document.getElementById('event-title').value = '';
+            document.getElementById('event-desc').value = '';
+            document.getElementById('event-date').value = '';
+            document.getElementById('event-loc').value = '';
+            document.getElementById('event-image').value = '';
+
+            if (eventId) {
+                const event = eventsList.find(e => e.id === eventId);
+                if (event) {
+                    title.innerText = "Edit Event";
+                    btn.innerText = "Save Changes";
+                    document.getElementById('event-id').value = event.id;
+                    document.getElementById('event-title').value = event.title;
+                    document.getElementById('event-desc').value = event.description || '';
+                    // Format date for datetime-local input
+                    const date = new Date(event.date);
+                    const formatted = date.toISOString().slice(0, 16);
+                    document.getElementById('event-date').value = formatted;
+                    document.getElementById('event-loc').value = event.location || '';
+                    document.getElementById('event-image').value = event.image || '';
+                }
+            } else {
+                title.innerText = "Add New Event";
+                btn.innerText = "Publish Event";
+            }
+            
+            toggleModal('event-modal', true);
+        }
+
+        async function handleSubmitEvent(e) {
+            e.preventDefault();
+            const eventId = document.getElementById('event-id').value;
+            const payload = {
+                title: document.getElementById('event-title').value,
+                description: document.getElementById('event-desc').value,
+                date: document.getElementById('event-date').value,
+                location: document.getElementById('event-loc').value,
+                image: document.getElementById('event-image').value || null
+            };
+
+            let result;
+            if (eventId) {
+                result = await supabaseClient.from('events').update(payload).eq('id', eventId);
+            } else {
+                result = await supabaseClient.from('events').insert([payload]);
+            }
+
+            if (result.error) alert("Error: " + result.error.message);
+            else {
+                toggleModal('event-modal', false);
+                fetchEvents();
+                loadAnalytics();
+            }
+        }
+
+        async function deleteItem(table, id) {
+            if (!confirm(`Are you sure you want to delete this ${table.slice(0, -1)}?`)) return;
+            const { error } = await supabaseClient.from(table).delete().eq('id', id);
+            if (error) alert("Delete Error: " + error.message);
+            else {
+                if (table === 'events') fetchEvents();
+                else if (table === 'prayer_logs') fetchActivity();
+                loadAnalytics();
+            }
+        }
+
+        let activityList = [];
+
+        async function fetchActivity() {
+            const tableBody = document.getElementById('activity-table');
+
+            // Join prayer_logs with users to get names securely via Supabase DB Join 
+            const { data, error } = await supabaseClient
+                .from('prayer_logs')
+                .select(`
+                    id, prayer_name, points_awarded, date,
+                    users ( name )
+                `)
+                .order('date', { ascending: false })
+                .limit(20);
+
+            if (error) {
+                tableBody.innerHTML = `<tr><td colspan="5" class="text-red-500 p-4">Error loading data: ${error.message}</td></tr>`;
+                return;
+            }
+
+            if (data.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">No prayer logs found. Start collecting points!</td></tr>';
+                return;
+            }
+
+            activityList = data;
+            tableBody.innerHTML = '';
+            data.forEach(log => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="px-6 py-4 font-medium">${log.users?.name || 'Unknown User'}</td>
+                    <td class="px-6 py-4">${log.prayer_name}</td>
+                    <td class="px-6 py-4"><span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">+${log.points_awarded} pts</span></td>
+                    <td class="px-6 py-4 text-gray-500">${log.date}</td>
+                    <td class="px-6 py-4 text-right space-x-2">
+                        <button onclick="openActivityModal('${log.id}')" class="text-primary hover:bg-primary/5 p-2 rounded-lg transition-colors"><i class="fas fa-edit"></i></button>
+                        <button onclick="deleteItem('prayer_logs', '${log.id}')" class="text-red-500 hover:bg-red-50 p-2 rounded-lg transition-colors"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        function openActivityModal(logId) {
+            const log = activityList.find(l => l.id === logId);
+            if (!log) return;
+
+            document.getElementById('activity-id').value = log.id;
+            document.getElementById('activity-prayer').value = log.prayer_name;
+            document.getElementById('activity-date').value = log.date;
+            document.getElementById('activity-points').value = log.points_awarded;
+
+            toggleModal('activity-modal', true);
+        }
+
+        async function handleSubmitActivity(e) {
+            e.preventDefault();
+            const logId = document.getElementById('activity-id').value;
+            const payload = {
+                prayer_name: document.getElementById('activity-prayer').value,
+                date: document.getElementById('activity-date').value,
+                points_awarded: parseInt(document.getElementById('activity-points').value)
+            };
+
+            const { error } = await supabaseClient.from('prayer_logs').update(payload).eq('id', logId);
+            if (error) alert("Error: " + error.message);
+            else {
+                toggleModal('activity-modal', false);
+                fetchActivity();
+                loadAnalytics();
+            }
+        }
+
+        async function logout() {
+            await supabaseClient.auth.signOut();
+            window.location.href = "dashboard_preview_login.html";
+        }
+
+        // Run Initialization
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>

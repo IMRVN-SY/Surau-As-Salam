@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surau As-Salam - Community &amp; Worship</title>
+    <!-- Modern Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="index.css">
+
+    <!-- Supabase Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="dashboard/supabase-config.js"></script>
+</head>
+
+<body>
+
+    <!-- Header / Navbar -->
+    <header class="navbar">
+        <div class="container nav-content">
+            <div class="brand">
+                <div class="logo-icon">M</div>
+                <span class="brand-name">Surau As-Salam</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#home" class="active">Home</a>
+                <a href="#events">Events</a>
+                <a href="#prayer-times">Prayer Times</a>
+                <a href="#donate">Donate</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="dashboard/dashboard_preview_login.html" class="nav-link">Sign In</a>
+                <a href="dashboard/dashboard_preview_login.html" class="btn btn-primary">Join Us</a>
+            </div>
+            <!-- Mobile Menu Toggle -->
+            <button class="menu-toggle"><i class="fas fa-bars"></i></button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+
+        <!-- Hero Section -->
+        <section id="home" class="hero">
+            <!-- Note: Will use CSS background-image pointing to the generated image -->
+            <div class="container hero-content">
+                <h1 class="hero-headline">A Place of Worship,<br>Learning and Community</h1>
+                <div class="hero-actions">
+                    <a href="dashboard/dashboard_preview_login.html" class="btn btn-primary btn-large">Join our
+                        Community <i class="fas fa-arrow-right"></i></a>
+                    <a href="#about" class="btn btn-secondary btn-large">Know More</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic Content script below -->
+
+        <!-- Prayer Times Section -->
+        <section id="prayer-times" class="section bg-alt">
+            <div class="container text-center">
+                <div class="section-tag center">
+                    <i class="far fa-clock"></i> Prayer Times
+                </div>
+                <h2 class="section-title">Today's Prayer Schedule</h2>
+                <p class="section-subtitle">Accurate prayer times for our location, updated daily.</p>
+
+                <div class="prayer-grid">
+                    <div class="prayer-card">
+                        <span class="prayer-name">Fajr</span>
+                        <span class="prayer-time">5:48 AM</span>
+                    </div>
+                    <div class="prayer-card">
+                        <span class="prayer-name">Dhuhr</span>
+                        <span class="prayer-time">1:15 PM</span>
+                    </div>
+                    <div class="prayer-card active">
+                        <span class="prayer-name">Asr</span>
+                        <span class="prayer-time">4:38 PM</span>
+                    </div>
+                    <div class="prayer-card">
+                        <span class="prayer-name">Maghrib</span>
+                        <span class="prayer-time">7:22 PM</span>
+                    </div>
+                    <div class="prayer-card">
+                        <span class="prayer-name">Isha</span>
+                        <span class="prayer-time">8:42 PM</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upcoming Events Section -->
+        <section id="events" class="section">
+            <div class="container">
+                <div class="section-header-row">
+                    <div>
+                        <div class="section-tag">
+                            <i class="far fa-calendar-alt"></i> Upcoming Events
+                        </div>
+                        <h2 class="section-title">What's Happening</h2>
+                    </div>
+                    <a href="#" class="btn btn-secondary">View All Events <i class="fas fa-arrow-right"
+                            style="font-size: 0.8em"></i></a>
+                </div>
+
+                <div class="events-scroll-wrapper">
+                    <button class="events-scroll-btn prev" id="eventPrev"><i class="fas fa-chevron-left"></i></button>
+                    <button class="events-scroll-btn next" id="eventNext"><i class="fas fa-chevron-right"></i></button>
+                    <div class="events-grid" id="eventsGrid">
+                        <!-- Loading State -->
+                        <div class="event-card text-center py-10" style="grid-column: 1 / -1;">
+                            <p class="text-gray-400">Loading community events...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Community Stats Section -->
+        <section id="community" class="section bg-alt">
+            <div class="container text-center">
+                <h2 class="section-title">Our Growing Community</h2>
+                <p class="section-subtitle">Together we build a stronger, more connected community.</p>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
+                        <h3 class="stat-number">1,247</h3>
+                        <p class="stat-label">Active Members</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-hand-holding-heart"></i></div>
+                        <h3 class="stat-number">RM 24,580</h3>
+                        <p class="stat-label">Monthly Donations</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="far fa-calendar-check"></i></div>
+                        <h3 class="stat-number">6</h3>
+                        <p class="stat-label">Events This Month</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-book-open"></i></div>
+                        <h3 class="stat-number">12</h3>
+                        <p class="stat-label">Classes Offered</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Support / Donate Section -->
+        <section id="donate" class="section">
+            <div class="container text-center">
+                <div class="support-banner">
+                    <div class="support-icon"><i class="fas fa-heart"></i></div>
+                    <h2 class="section-title">Support Our Masjid</h2>
+                    <p class="section-subtitle support-text">Your generous contributions help maintain the masjid, fund
+                        community programs, and support those in need. Every ringgit counts.</p>
+                    <div class="support-actions">
+                        <div class="donate-info-grid">
+                            <div class="bank-details">
+                                <div class="bank-item">
+                                    <span class="bank-label">Bank Name</span>
+                                    <span class="bank-value">Maybank Business</span>
+                                </div>
+                                <div class="bank-item">
+                                    <span class="bank-label">Account Number</span>
+                                    <span class="bank-value">5641 2345 6789</span>
+                                </div>
+                                <div class="bank-item">
+                                    <span class="bank-label">Account Holder</span>
+                                    <span class="bank-value">Surau As-Salam Kuala Lumpur</span>
+                                </div>
+                            </div>
+                            <div class="qr-code-wrapper">
+                                <img src="donation_qr.png" alt="Donation QR Code" class="qr-image">
+                                <span class="qr-label">Scan to Donate (DuitNow)</span>
+                            </div>
+                        </div>
+                        <div class="btn-group" style="display: flex; gap: 1rem;">
+                            <a href="dashboard/dashboard_preview_login.html" class="btn btn-secondary btn-large">Become
+                                a Member</a>
+                            <a href="dashboard/dashboard_preview_login.html" class="btn btn-primary btn-large">Online
+                                Portal <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer bg-alt">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="brand footer-logo-wrap">
+                        <div class="logo-icon">M</div>
+                        <span class="brand-name">Surau As-Salam</span>
+                    </div>
+                    <p class="footer-tagline">Serving the community with sincerity, knowledge, and compassion.</p>
+                </div>
+
+                <div class="footer-links">
+                    <h4 class="footer-heading">Quick Links</h4>
+                    <a href="#prayer-times">Prayer Times</a>
+                    <a href="#events">Events</a>
+                    <a href="dashboard/dashboard_preview_login.html">Donate</a>
+                    <a href="dashboard/dashboard_preview_login.html">Join Community</a>
+                </div>
+
+                <div class="footer-contact">
+                    <h4 class="footer-heading">Contact</h4>
+                    <p>123 Jalan Masjid</p>
+                    <p>Kuala Lumpur, Malaysia</p>
+                    <p>+60 3-1234 5678</p>
+                    <p>info@masjidalikhlas.my</p>
+                </div>
+
+                <div class="footer-hours">
+                    <h4 class="footer-heading">Open Hours</h4>
+                    <p>Daily: Fajr to Isha</p>
+                    <p>Office: 9:00 AM - 5:00 PM</p>
+                    <p>Friday: Special hours</p>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 Surau As-Salam. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        // Sync Events from Supabase
+        async function loadLiveEvents() {
+            const grid = document.getElementById('eventsGrid');
+            const now = new Date().toISOString();
+            try {
+                const { data, error } = await supabaseClient
+                    .from('events')
+                    .select('*')
+                    .gte('date', now)
+                    .order('date', { ascending: true })
+                    .limit(6);
+
+                if (error) throw error;
+
+                if (!data || data.length === 0) {
+                    grid.innerHTML = '<div class="event-card"><h3 class="event-title">More events soon!</h3><p class="event-detail">Check back later for updates.</p></div>';
+                    return;
+                }
+
+                grid.innerHTML = '';
+                data.forEach((event, index) => {
+                    const eventDate = new Date(event.date);
+                    const formattedDate = eventDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                    const formattedTime = eventDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                    
+                    // Assign colors based on index or category if available
+                    const badges = ['light-green', 'light-blue', 'light-purple'];
+                    const badgeClass = badges[index % badges.length];
+
+                    const card = document.createElement('div');
+                    card.className = 'event-card';
+                    if (event.image) {
+                        card.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('${event.image}')`;
+                        card.style.backgroundSize = 'cover';
+                        card.style.backgroundPosition = 'center';
+                        card.style.color = 'white';
+                        card.classList.add('has-bg');
+                    }
+
+                    card.innerHTML = `
+                        <div class="event-badge ${badgeClass}">Community</div>
+                        <h3 class="event-title" style="${event.image ? 'color: white' : ''}">${event.title}</h3>
+                        <p class="event-detail" style="${event.image ? 'color: rgba(255,255,255,0.8)' : ''}">${formattedDate}</p>
+                        <p class="event-detail" style="${event.image ? 'color: rgba(255,255,255,0.8)' : ''}">${formattedTime}</p>
+                        <p class="event-detail" style="${event.image ? 'color: rgba(255,255,255,0.8)' : ''}"><i class="fas fa-location-arrow" style="font-size: 0.8em"></i> ${event.location || 'Masjid'}</p>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch (err) {
+                console.error('Error fetching live events:', err);
+                // Keep static-like fallback or show error
+                grid.innerHTML = '<div class="event-card"><h3 class="event-title">Check Back Soon</h3><p class="event-detail">Special community gatherings coming up.</p></div>';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', loadLiveEvents);
+    </script>
+</body>
+
+</html>
